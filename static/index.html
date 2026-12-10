@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новостной индекс влияния на компанию · Альянс Алтын</title>
+<link rel="icon" href="/static/assets/favicon-color.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/static/assets/logo-color-black.svg" alt="Альянс Алтын">
+    <div class="hmeta">
+      <span class="badge live" id="mode">Живые источники</span>
+      <span class="upd" id="gen"></span>
+      <button class="btn" id="refresh"><span class="ico">⟳</span> Обновить</button>
+      <button class="btn quiet" id="logout" title="Выйти из аккаунта">Выйти</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav">
+    <a href="#main" data-v="main">Индекс</a>
+    <a href="#depts" data-v="depts">Подразделения</a>
+    <a href="#theory" data-v="theory">Как считается</a>
+    <a href="#params" data-v="params">Веса и параметры</a>
+    <a href="#data" data-v="data">Данные и источники</a>
+  </nav>
+
+  <div id="view-main">
+  <h1>Новостной индекс влияния на компанию</h1>
+  <p class="sub">Насколько внешняя обстановка сейчас благоприятна для компании и почему</p>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="label">Текущее значение</div>
+      <div class="big" id="idx">—</div>
+      <span class="state" id="state"></span>
+      <div class="scale"><i id="mark"></i></div>
+      <div class="scale-l"><span>−5 риск</span><span>0</span><span>+5 возможность</span></div>
+      <p class="note" id="delta"></p>
+      <div class="counts" id="counts"></div>
+      <p class="explain" id="explain"></p>
+    </div>
+    <div class="panel">
+      <div class="label">Динамика с 2021 года</div>
+      <div class="range">
+        <div class="tabs" id="presets">
+          <button class="tab" data-d="7">7 дн</button><button class="tab on" data-d="30">30 дн</button>
+          <button class="tab" data-d="90">3 мес</button><button class="tab" data-d="365">1 год</button>
+          <button class="tab" data-d="1095">3 года</button><button class="tab" data-d="0">Всё</button>
+        </div>
+        <div class="dates"><input type="date" id="dfrom" aria-label="С даты"><span>—</span><input type="date" id="dto" aria-label="По дату"></div>
+        <span class="gran" id="gran"></span>
+      </div>
+      <div class="chartbox" id="chartbox">
+        <svg id="chart" width="100%" viewBox="0 0 760 300"></svg>
+        <div id="tip" class="tip" hidden></div>
+        <div id="chartmsg" class="chartmsg">Считаю индекс за всю историю…</div>
+      </div>
+      <p class="note" id="cover"></p>
+    </div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="rangebar" id="rangebar"></div>
+
+  <div class="row">
+    <div class="panel white">
+      <div class="label">По категориям риска за период</div>
+      <div id="cats"></div>
+      <p class="note">Средняя оценка категории за выбранный период. Минус риск, плюс возможность, шкала от −5 до +5.</p>
+    </div>
+    <div class="panel white">
+      <div class="label">Что повлияло на значение</div>
+      <div id="contribs"></div>
+      <p class="note">Средний вклад в баллах индекса за выбранный период. Старые события вносят меньше: их вес падает вдвое за период полураспада категории.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Лента событий по силе влияния</div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Поиск по новостям">
+      <select id="fcat"></select><select id="fdep"></select><select id="fsrc"></select>
+      <button class="chip" id="fcrit">Только серьёзные (|оценка| ≥ 3)</button>
+      <button class="chip" id="ftoday">За сегодня</button>
+    </div>
+    <div class="feed" id="feed"></div>
+    <button class="btn ghost" id="more" hidden>Показать ещё</button>
+  </div>
+
+  </div><!-- /view-main -->
+
+  <div id="view-depts" class="view" hidden></div>
+  <div id="view-theory" class="view" hidden></div>
+  <div id="view-params" class="view" hidden></div>
+  <div id="view-data" class="view" hidden></div>
+
+  <footer id="foot"></footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

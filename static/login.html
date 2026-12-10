@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход · Альянс Алтын</title>
+<link rel="icon" href="/static/assets/favicon-color.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+<main class="login">
+  <img class="login-logo" src="/static/assets/logo-color-black.svg" alt="Альянс Алтын">
+  <form class="panel login-card" id="form" autocomplete="on" novalidate>
+    <div class="label">Вход</div>
+    <h1 class="login-title">Новостной индекс влияния</h1>
+    <p class="sub">Войдите, чтобы открыть панель</p>
+
+    <label class="field" for="login">Логин
+      <input id="login" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+    </label>
+    <label class="field" for="password">Пароль
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </label>
+
+    <p class="login-error" id="error" role="alert" hidden></p>
+    <button class="btn login-btn" id="submit" type="submit"><span class="ico" hidden>⟳</span><span id="btntext">Войти</span></button>
+  </form>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>
