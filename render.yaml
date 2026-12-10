@@ -1,0 +1,20 @@
+# Описание сервиса для Render (render.com): New → Blueprint → выбрать репозиторий с этой папкой.
+services:
+  - type: web
+    name: alliance-altyn-index
+    runtime: python
+    plan: free            # free: сайт засыпает без посетителей и база не сохраняется между перезапусками
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /api/digest
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: LOAD_HISTORY   # дозагрузка истории с 2021 года при старте (повторяемо)
+        value: "1"
+    # Платный тариф с постоянным диском (база переживает перезапуск): замените plan на starter и раскомментируйте
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # а в envVars добавьте: { key: DATA_DIR, value: /var/data }

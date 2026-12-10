@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+data/gold.db-journal
+data/history.log
+Koncepciya_indeks_vliyaniya.docx
+*.pptx
+presentation/img/
+
