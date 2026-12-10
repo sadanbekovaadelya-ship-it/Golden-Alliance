@@ -19,10 +19,11 @@ from pathlib import Path
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE / "core"))
 
-from fastapi import FastAPI  # noqa: E402
-from fastapi.responses import FileResponse  # noqa: E402
+from fastapi import FastAPI, Request  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
+import auth  # noqa: E402
 import collector  # noqa: E402
 import engine  # noqa: E402
 import evaluate  # noqa: E402
@@ -196,6 +197,7 @@ def _bootstrap():
 
 @asynccontextmanager
 async def lifespan(_app):
+    auth.ensure_seed_user()
     threading.Thread(target=_loop, daemon=True).start()
     if os.environ.get("LOAD_HISTORY") == "1":
         threading.Thread(target=_bootstrap, daemon=True).start()
@@ -203,6 +205,70 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Новостной индекс влияния · Альянс Алтын", lifespan=lifespan)
+
+# ---------------- авторизация ----------------
+# Без входа доступны только страница входа, сам вход и то, что нужно её оформлению.
+PUBLIC_PATHS = {"/login", "/api/login", "/api/logout", "/static/style.css", "/static/login.js"}
+PUBLIC_PREFIXES = ("/static/assets/", "/static/fonts/")
+
+
+def _client_ip(request: Request):
+    return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    user = auth.read_session(request.cookies.get(auth.COOKIE))
+    request.state.user = user
+    if user or path in PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES):
+        return await call_next(request)
+    if path.startswith("/api/"):
+        return JSONResponse({"error": "Требуется вход"}, status_code=401)
+    return RedirectResponse("/login", status_code=302)
+
+
+@app.post("/api/login")
+async def login(request: Request):
+    ip = _client_ip(request)
+    if auth.blocked(ip):
+        return JSONResponse({"error": "Слишком много попыток. Подождите несколько минут."}, status_code=429)
+    try:
+        body = await request.json()
+        name, password = str(body.get("login", "")), str(body.get("password", ""))
+    except Exception:
+        return JSONResponse({"error": "Неверный запрос"}, status_code=400)
+    user = auth.authenticate(name, password) if name and password else None
+    if not user:
+        auth.register_fail(ip)
+        return JSONResponse({"error": "Неверный логин или пароль"}, status_code=401)
+    auth.clear_fails(ip)
+    resp = JSONResponse({"ok": True, "login": user})
+    https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    resp.set_cookie(auth.COOKIE, auth.make_session(user), max_age=auth.SESSION_TTL, httponly=True,
+                    samesite="lax", secure=https, path="/")
+    return resp
+
+
+@app.post("/api/logout")
+def logout():
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(auth.COOKIE, path="/")
+    return resp
+
+
+@app.get("/api/me")
+def me(request: Request):
+    return {"login": request.state.user}
+
+
+@app.get("/login")
+def login_page(request: Request):
+    if request.state.user:
+        return RedirectResponse("/", status_code=302)
+    return FileResponse(BASE / "static" / "login.html")
+
+
 
 @app.get("/api/digest")
 def digest():

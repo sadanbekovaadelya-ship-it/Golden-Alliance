@@ -28,6 +28,8 @@ def _conn():
     c.execute("""CREATE TABLE IF NOT EXISTS indicator (
         id TEXT, day TEXT, value REAL, PRIMARY KEY (id, day))""")
     c.execute("CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT)")
+    c.execute("""CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, login TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created TEXT)""")
     return c
 
 
@@ -69,6 +71,18 @@ def load_indicators():
         for r in c.execute("SELECT id, day, value FROM indicator ORDER BY day"):
             out.setdefault(r["id"], []).append((datetime.fromisoformat(r["day"]), r["value"]))
     return out
+
+
+def get_user(login):
+    with _lock, _conn() as c:
+        return c.execute("SELECT id, login, password_hash FROM users WHERE login = ?", (login,)).fetchone()
+
+
+def add_user(login, password_hash):
+    """Добавляет пользователя; если такой логин уже есть, ничего не делает (UNIQUE + OR IGNORE)."""
+    with _lock, _conn() as c:
+        c.execute("INSERT OR IGNORE INTO users (login, password_hash, created) VALUES (?, ?, ?)",
+                  (login, password_hash, datetime.now().isoformat(timespec="seconds")))
 
 
 def set_kv(key, value):

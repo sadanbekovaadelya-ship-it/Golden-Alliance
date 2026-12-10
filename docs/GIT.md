@@ -49,4 +49,4 @@ git commit -m "Что изменили и зачем"
 git push
 ```
 
-Правила работы в команде описаны в разделе 10 файла [DEVELOPER.md](DEVELOPER.md).
+Правила работы в команде описаны в разделе 9 файла [DEVELOPER.md](DEVELOPER.md).

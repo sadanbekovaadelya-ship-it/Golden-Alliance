@@ -2,6 +2,9 @@
 // /api/explain (что двигало индекс на выбранном отрезке). Считает всё движок на правилах из core/.
 let DATA = null, HIST = null, EX = null, period = null, sel = null, VIS = [], shown = 30, pollTimer = null, explainSeq = 0;
 const $ = (id) => document.getElementById(id);
+// Сессия закончилась (или куки нет): любой запрос к API с ответом 401 ведёт на страницу входа.
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...a) => { const r = await _fetch(...a); if (r.status === 401) location.replace('/login'); return r; };
 const fmt =(x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d).replace('.', ',');
 const cls = (x) => x > 0.5 ? 'pos' : x < -0.5 ? 'neg' : 'neu';
 const state = (x) => x <= -3 ? 'Высокий риск' : x < -0.5 ? 'Умеренный риск' : x < 0.5 ? 'Нейтрально' : x < 3 ? 'Умеренная возможность' : 'Благоприятно';
@@ -275,6 +278,10 @@ $('chart').addEventListener('click', pick);
 $('q').addEventListener('input', () => { shown = 30; feed(); });
 ['fcrit', 'ftoday'].forEach((k) => $(k).addEventListener('click', () => { $(k).classList.toggle('on'); shown = 30; feed(); }));
 $('more').addEventListener('click', () => { shown += 30; feed(); });
+$('logout').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  location.replace('/login');
+});
 $('refresh').addEventListener('click', async () => {
   const r = await (await fetch('/api/refresh', { method: 'POST' })).json();
   if (!r.started) { $('gen').textContent = 'Сбор уже идёт или был недавно (не чаще раза в 10 минут)'; return; }
